@@ -1,203 +1,146 @@
-import React, { useState } from 'react';
-import { useCart } from '../context/CartContext';
-import { storeConfig } from '../config/storeConfig';
-import { ShoppingBag, Search, ChevronDown, Menu, X, Sparkles, Percent } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Eye, Shield, Cpu, Activity, LogIn, Menu, X } from 'lucide-react';
 
 export default function Navbar() {
-  const { cartItemsCount, setIsCartOpen, navigateTo } = useCart();
-  const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState('hero');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      // Direct to shop and append search parameter in state or session
-      sessionStorage.setItem('playverse_search', searchQuery);
-      navigateTo('shop');
-      // Dispatch a custom event to alert Shop component
-      window.dispatchEvent(new Event('playverse_search_update'));
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+      
+      // Basic scroll spy for active section highlight
+      const sections = ['hero', 'problem', 'features', 'pipeline', 'demo', 'report', 'tech'];
+      const scrollPos = window.scrollY + 100;
+      
+      for (const section of sections) {
+        const el = document.getElementById(section);
+        if (el) {
+          const offsetTop = el.offsetTop;
+          const offsetHeight = el.offsetHeight;
+          if (scrollPos >= offsetTop && scrollPos < offsetTop + offsetHeight) {
+            setActiveSection(section);
+            break;
+          }
+        }
+      }
+    };
+    
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollTo = (id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+      setIsMobileMenuOpen(false);
     }
   };
 
-  const handleCategoryClick = (catId) => {
-    sessionStorage.setItem('playverse_category', catId);
-    navigateTo('shop');
-    window.dispatchEvent(new Event('playverse_category_update'));
-    setIsCategoryOpen(false);
-    setIsMobileMenuOpen(false);
-  };
+  const navItems = [
+    { id: 'hero', label: 'Overview', icon: Shield },
+    { id: 'features', label: 'Features', icon: Eye },
+    { id: 'pipeline', label: 'How it Works', icon: Cpu },
+    { id: 'demo', label: 'Live Demo', icon: Activity },
+  ];
 
   return (
-    <nav className="sticky top-0 z-40 w-full glass-panel border-b border-white/40 shadow-sm transition-all duration-300">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-4">
-          
-          {/* Logo & Navigation */}
-          <div className="flex items-center gap-6">
-            {/* Logo */}
-            <button
-              onClick={() => navigateTo('home')}
-              className="flex items-center gap-2 text-2xl font-bold tracking-tight text-primary font-display cursor-pointer focus:outline-none"
-            >
-              <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary text-white shadow-md shadow-primary/30 transform hover:rotate-12 transition-transform">
-                <Sparkles className="w-5 h-5 fill-current" />
-              </span>
-              <span className="bg-gradient-to-r from-primary via-accent2 to-secondary bg-clip-text text-transparent">
-                {storeConfig.storeName}
-              </span>
-            </button>
-
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-1">
-              <button
-                onClick={() => navigateTo('home')}
-                className="px-3 py-2 text-sm font-semibold rounded-lg text-text-dark/80 hover:text-primary transition-colors cursor-pointer"
-              >
-                Home
-              </button>
-
-              {/* Categories Dropdown Trigger */}
-              <div className="relative">
-                <button
-                  onClick={() => setIsCategoryOpen(!isCategoryOpen)}
-                  onBlur={() => setTimeout(() => setIsCategoryOpen(false), 200)}
-                  className="flex items-center gap-1 px-3 py-2 text-sm font-semibold rounded-lg text-text-dark/80 hover:text-primary transition-colors cursor-pointer"
-                >
-                  Categories
-                  <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isCategoryOpen ? 'rotate-180' : ''}`} />
-                </button>
-
-                {isCategoryOpen && (
-                  <div className="absolute left-0 mt-2 w-56 rounded-2xl bg-white p-2 shadow-xl border border-bg-neutral/50 animate-fade-in z-50">
-                    {storeConfig.categories.map((cat) => (
-                      <button
-                        key={cat.id}
-                        onMouseDown={() => handleCategoryClick(cat.id)}
-                        className="flex w-full items-center justify-between px-3 py-2 text-left text-sm font-medium rounded-xl hover:bg-bg-neutral text-text-dark transition-all"
-                      >
-                        {cat.name}
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-bg-neutral text-text-dark/60 font-semibold" style={{ borderLeft: `3px solid ${cat.color}` }}>
-                          {cat.count}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <button
-                onClick={() => {
-                  sessionStorage.removeItem('playverse_category');
-                  sessionStorage.removeItem('playverse_search');
-                  navigateTo('shop');
-                  window.dispatchEvent(new Event('playverse_category_update'));
-                }}
-                className="px-3 py-2 text-sm font-semibold rounded-lg text-text-dark/80 hover:text-primary transition-colors cursor-pointer"
-              >
-                Shop All
-              </button>
+    <nav 
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+        scrolled 
+          ? 'bg-[#05070D]/80 backdrop-blur-md border-b border-white/5 py-3 shadow-lg' 
+          : 'bg-transparent py-5'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+        {/* Logo and Brand */}
+        <div 
+          onClick={() => scrollTo('hero')} 
+          className="flex items-center gap-2.5 cursor-pointer group"
+        >
+          <div className="relative">
+            <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center transition-all duration-300 group-hover:bg-primary/25 group-hover:scale-105">
+              <Eye className="w-5 h-5 text-primary glow-primary" />
             </div>
+            {/* Pulsing overlay */}
+            <div className="absolute inset-0 rounded-lg bg-primary/20 blur-sm scale-75 animate-ping opacity-50" />
           </div>
+          <span className="font-display font-extrabold text-xl tracking-tight text-white">
+            DRIVE<span className="text-primary glow-primary">GUARD</span>
+          </span>
+        </div>
 
-          {/* Search bar */}
-          <form onSubmit={handleSearchSubmit} className="hidden sm:flex flex-1 max-w-md relative">
-            <input
-              type="text"
-              placeholder="Search magic toys..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white/60 border border-text-dark/10 rounded-2xl py-2 pl-4 pr-10 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary transition-all"
-            />
+        {/* Desktop Nav Items */}
+        <div className="hidden md:flex items-center gap-8">
+          {navItems.map((item) => (
             <button
-              type="submit"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-dark/40 hover:text-secondary cursor-pointer"
+              key={item.id}
+              onClick={() => scrollTo(item.id)}
+              className={`font-sans text-sm font-medium transition-colors cursor-pointer relative py-1.5 ${
+                activeSection === item.id 
+                  ? 'text-primary' 
+                  : 'text-[#9AA5B8] hover:text-white'
+              }`}
             >
-              <Search className="w-5 h-5" />
-            </button>
-          </form>
-
-          {/* Actions & Badge */}
-          <div className="flex items-center gap-3">
-            {/* Sale Badge */}
-            <div className="flex items-center gap-1 bg-primary text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm animate-pulse">
-              <Percent className="w-3.5 h-3.5" />
-              <span>SALE</span>
-            </div>
-
-            {/* Shopping Cart Button */}
-            <button
-              onClick={() => setIsCartOpen(true)}
-              className="relative p-2.5 rounded-2xl bg-white shadow-sm border border-text-dark/5 hover:border-secondary hover:text-secondary transition-all cursor-pointer"
-              aria-label="Open Cart"
-            >
-              <ShoppingBag className="w-5 h-5" />
-              {cartItemsCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent2 text-[10px] font-bold text-white shadow-md animate-bounce">
-                  {cartItemsCount}
-                </span>
+              {item.label}
+              {activeSection === item.id && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary glow-primary rounded-full" />
               )}
             </button>
+          ))}
+        </div>
 
-            {/* Mobile Menu Toggle */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl hover:bg-white/50 text-text-dark transition-colors cursor-pointer"
-            >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+        {/* Actions & Diagnostics */}
+        <div className="hidden md:flex items-center gap-4">
+          <div className="flex items-center gap-2 bg-white/5 border border-white/5 rounded-full px-4 py-1.5 text-xs font-semibold text-success backdrop-blur-sm">
+            <div className="w-2 h-2 rounded-full bg-success warning-pulse" />
+            SYSTEM ONLINE (v2.4)
           </div>
+          <button 
+            onClick={() => scrollTo('demo')}
+            className="cursor-pointer bg-primary hover:bg-primary/90 text-[#05070D] font-display font-bold text-xs uppercase px-5 py-2.5 rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(0,229,255,0.25)] hover:shadow-[0_0_25px_rgba(0,229,255,0.45)] hover:-translate-y-0.5"
+          >
+            Launch Demo
+          </button>
+        </div>
+
+        {/* Mobile Menu Button */}
+        <div className="md:hidden flex items-center gap-3">
+          <div className="flex items-center gap-1.5 bg-white/5 border border-white/5 rounded-full px-3 py-1 text-[10px] font-semibold text-success backdrop-blur-sm">
+            <div className="w-1.5 h-1.5 rounded-full bg-success warning-pulse" />
+            ONLINE
+          </div>
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="p-1.5 text-[#9AA5B8] hover:text-white rounded-lg hover:bg-white/5 transition-colors cursor-pointer"
+          >
+            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Drawer Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-text-dark/5 bg-white p-4 animate-slide-down">
-          <form onSubmit={handleSearchSubmit} className="relative mb-4">
-            <input
-              type="text"
-              placeholder="Search magic toys..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-bg-neutral border border-text-dark/10 rounded-2xl py-2.5 pl-4 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary transition-all"
-            />
-            <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 text-text-dark/40">
-              <Search className="w-5 h-5" />
-            </button>
-          </form>
-
-          <div className="flex flex-col gap-2 font-semibold">
+        <div className="md:hidden absolute top-full left-0 w-full bg-[#05070D] border-b border-white/10 backdrop-blur-lg px-6 py-6 flex flex-col gap-5 animate-in fade-in slide-in-from-top-4 duration-250">
+          {navItems.map((item) => (
             <button
-              onClick={() => { navigateTo('home'); setIsMobileMenuOpen(false); }}
-              className="w-full text-left py-2 px-3 rounded-xl hover:bg-bg-neutral text-text-dark transition-colors"
+              key={item.id}
+              onClick={() => scrollTo(item.id)}
+              className="flex items-center gap-3 text-left font-sans text-base font-semibold py-2 text-[#9AA5B8] hover:text-white cursor-pointer"
             >
-              Home
+              <item.icon className="w-5 h-5 text-primary" />
+              {item.label}
             </button>
-            <button
-              onClick={() => {
-                sessionStorage.removeItem('playverse_category');
-                sessionStorage.removeItem('playverse_search');
-                navigateTo('shop');
-                window.dispatchEvent(new Event('playverse_category_update'));
-                setIsMobileMenuOpen(false);
-              }}
-              className="w-full text-left py-2 px-3 rounded-xl hover:bg-bg-neutral text-text-dark transition-colors"
-            >
-              Shop All
-            </button>
-            <div className="border-t border-text-dark/5 my-2"></div>
-            <p className="text-xs font-bold text-text-dark/40 px-3 uppercase tracking-wider">Categories</p>
-            {storeConfig.categories.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => handleCategoryClick(cat.id)}
-                className="w-full text-left py-2.5 px-4 rounded-xl hover:bg-bg-neutral text-sm text-text-dark/80 transition-colors flex items-center justify-between"
-              >
-                {cat.name}
-                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat.color }}></span>
-              </button>
-            ))}
-          </div>
+          ))}
+          <div className="h-px bg-white/5 my-2" />
+          <button 
+            onClick={() => scrollTo('demo')}
+            className="w-full text-center bg-primary text-[#05070D] font-display font-bold py-3 rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(0,229,255,0.25)]"
+          >
+            Launch Demo
+          </button>
         </div>
       )}
     </nav>

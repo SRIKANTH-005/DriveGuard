@@ -1,65 +1,49 @@
-import React from 'react';
-import { CartProvider, useCart } from './context/CartContext';
+import React, { useState } from 'react';
 import Navbar from './components/Navbar';
-import CartDrawer from './components/CartDrawer';
+import Hero from './components/Hero';
+import ProblemStatement from './components/ProblemStatement';
+import CoreIdea from './components/CoreIdea';
+import PipelineSection from './components/PipelineSection';
+import LiveDemo from './components/LiveDemo';
+import DrivingReport from './components/DrivingReport';
+import TechStack from './components/TechStack';
 import Footer from './components/Footer';
-import Home from './pages/Home';
-import Shop from './pages/Shop';
-import ProductDetail from './pages/ProductDetail';
-import Checkout from './pages/Checkout';
-import { motion, AnimatePresence } from 'framer-motion';
 
-function AppContent() {
-  const { page } = useCart();
+export default function App() {
+  const [logs, setLogs] = useState([]);
 
-  const renderPage = () => {
-    switch (page) {
-      case 'home':
-        return <Home />;
-      case 'shop':
-        return <Shop />;
-      case 'product':
-        return <ProductDetail />;
-      case 'checkout':
-        return <Checkout />;
-      default:
-        return <Home />;
-    }
+  const handleAddLog = (newLog) => {
+    setLogs(prev => [newLog, ...prev]);
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-bg-neutral text-text-dark selection:bg-secondary/30 selection:text-text-dark">
-      {/* Sticky Top Navbar */}
+    <div className="min-h-screen bg-[#05070D] text-[#F4F6FB] selection:bg-primary/30 selection:text-white">
+      {/* Dynamic Header Navbar */}
       <Navbar />
 
-      {/* Main Pages with smooth crossfade page-motion transitions */}
-      <main className="flex-grow">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={page}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            transition={{ duration: 0.2, ease: 'easeInOut' }}
-          >
-            {renderPage()}
-          </motion.div>
-        </AnimatePresence>
-      </main>
+      {/* Hero Welcome Panel */}
+      <Hero />
 
-      {/* Floating Side cart drawer */}
-      <CartDrawer />
+      {/* Problem Definition */}
+      <ProblemStatement />
 
-      {/* Footer Sitemap and Contacts */}
+      {/* Core Capabilities */}
+      <CoreIdea />
+
+      {/* Step-by-Step Processing Pipeline */}
+      <PipelineSection />
+
+      {/* Real-time Vision Camera Demo */}
+      <LiveDemo onAddLogEvent={handleAddLog} />
+
+      {/* Post-Trip Driving Report Dashboard */}
+      <DrivingReport logs={logs} />
+
+      {/* Model & Dataset Tech Credentials */}
+      <TechStack />
+
+      {/* Footer with safety disclaimers */}
       <Footer />
     </div>
-  );
-}
-
-export default function App() {
-  return (
-    <CartProvider>
-      <AppContent />
-    </CartProvider>
   );
 }
